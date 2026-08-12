@@ -1,0 +1,23 @@
+# Secrets - never commit these
+.env
+.env.*
+*.key
+*secret*
+
+# Python virtual environment
+venv/
+.venv/
+env/
+rag-venv/
+
+# Python cache/build clutter
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Local vector database (large, regenerable from documents/)
+chroma_db/
+
+# Source PDFs - kept local only (may be copyrighted by other organizations)
+documents/
