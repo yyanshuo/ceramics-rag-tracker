@@ -1,0 +1,21 @@
+id,question,expected_answer,source_file
+1,What's the Mino entry deadline?,"January 29, 2027",14th International Ceramics Competition Mino.pdf
+2,"Is there an age-restricted award, and what's the cutoff?","Yes — Sakazaki Shigeo Award, artists 40 and under",14th International Ceramics Competition Mino.pdf
+3,How many people are awarded the Special Judge’s Award for the Mino competition?,5 people will be awarded,14th International Ceramics Competition Mino.pdf
+4,How much money do you receive for winning the Silver award for the Mino competition in USD?,"The prize money is 1,000,000 yen, which is equivalent to roughly $6,268 as of August 13th, 2026.",14th International Ceramics Competition Mino.pdf
+5,What do I need for the Mino application?,"You will need your email, a headshot (JPEG max of 4MB), design concept description (no more than 800 characters), and images of your work.",14th International Ceramics Competition Mino.pdf
+6,What time should the application be done by in Eastern Time Zone?,"The application must be submitted by 5:00 p.m. Friday, January 29, 2027 japan time, which is 4:00 a.m. Friday, January 29, 2027.",14th International Ceramics Competition Mino.pdf
+7,Do you win more money for winning the Mino or Loewe competition?,"You will win more by winning the Loewe Foundation Craft Prize. The winner receives 50,000 euros (equivalent to approximately $57,647) and the Grand Prix winner for International Ceramics Exhibition Mino is 5,000,000 yen (equivalent to approximately 31,343 USD)","14th International Ceramics Competition Mino.pdf, LOEWE Foundation Craft Prize 2027 Rules.pdf"
+8,How much more money do you win by winning the Mino competition than Loewe?,"You will receive a higher prize money for winning the Loewe Foundation Craft Prize. If you win the Loewe Foundation Craft Prize, the winner receives approximately $26,304.","14th International Ceramics Competition Mino.pdf, LOEWE Foundation Craft Prize 2027 Rules.pdf"
+9,"I created a piece from 6 years ago, can I submit this to the Loewe competition?","No, works submitted must be from the past 5 years.",LOEWE Foundation Craft Prize 2027 Rules.pdf
+10,How many finalists are there for the Loewe competition?,There are 30 finalists.,LOEWE Foundation Craft Prize 2027 Rules.pdf
+11,Can I submit a work I’ve used for another competition to Loewe?,"No, you may not use the same work for multiple entries for Loewe Foundation competition",LOEWE Foundation Craft Prize 2027 Rules.pdf
+12,Can I submit a exhibited work to the Loewe competition?,"Yes, you can submit exhibited works to Loewe Foundation competition",LOEWE Foundation Craft Prize 2027 Rules.pdf
+13,Where is the Carouge competition?,"It’s in Geneva, Switzerland",Ceramics Now Calendar.pdf
+14,What is the deadline of the Baltimore Clayworks Clay Biennial?,"The deadline is September 25th, 2026.",Ceramics Montlyh June-July-August 2026 Calendar.pdf
+15,When is the exhibit of the Baltimore Clayworks Clay Biennial?,The exhibit runs from January 9th to March 13th 2027.,Ceramics Montlyh June-July-August 2026 Calendar.pdf
+16,Can I still apply for Lust 4 competition?,"No, the competition entry deadline was July 19th and it has passed.",Ceramics Montlyh June-July-August 2026 Calendar.pdf
+17,Who is the juror for national juried ceramic exhibition?,The juror is Margaret Pinto. She is a visual artist who works primarily in ceramics.,2026 National Juried Ceramic Exhibition Rules pdf.pdf
+18,"If my piece gets selected by National Juried Ceramic Exhibition, how should I ship it to them?","The following supplies are required: Sturdy cardboard boxes (double-walled recommended), bubble wrap (small and large bubbles), foam sheets or packing paper (avoid newspaper), packing tape (heavy-duty), scissors or box cutter, and “Fragile” and “This Side Up” labels. It’s optional to use corner protectors, foam peanuts, or wooden crate for very fragile/high-value pieces.",2026 National Juried Ceramic Exhibition Rules pdf.pdf
+19,Is there a fee for the Gyeonggi Ceramics Biennale?,"No, there is not a fee.",Gyeonggi Ceramics Biennale (Korea Ceramics Foundation) 2026 Rules.pdf
+20,How many pictures can I send to Gyeonggi ceramics biennale?,There is a maximum of 10 images of the artwork.,Gyeonggi Ceramics Biennale (Korea Ceramics Foundation) 2026 Rules.pdf

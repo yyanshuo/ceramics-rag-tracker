@@ -16,8 +16,9 @@ __pycache__/
 *.pyo
 *.egg-info/
 
-# Local vector database (large, regenerable from documents/)
+# Local vector database and docstore (large, regenerable from documents/)
 chroma_db/
+docstore/
 
 # Source PDFs - kept local only (may be copyrighted by other organizations)
 documents/

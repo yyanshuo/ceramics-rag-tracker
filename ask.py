@@ -18,6 +18,10 @@ from llama_index.core import (
     Settings,
     PromptTemplate,
 )
+from llama_index.core.node_parser import HierarchicalNodeParser, get_leaf_nodes
+from llama_index.core.storage.docstore import SimpleDocumentStore
+from llama_index.core.retrievers import AutoMergingRetriever
+from llama_index.core.query_engine import RetrieverQueryEngine
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.llms.anthropic import Anthropic
 from llama_index.vector_stores.chroma import ChromaVectorStore
@@ -26,6 +30,7 @@ import chromadb
 BASE_DIR = Path(__file__).parent
 DOCS_DIR = BASE_DIR / "documents"
 CHROMA_DIR = BASE_DIR / "chroma_db"
+DOCSTORE_DIR = BASE_DIR / "docstore"
 COLLECTION_NAME = "ceramics_docs"
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
@@ -39,8 +44,13 @@ if not ANTHROPIC_API_KEY:
 Settings.embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
 # Anthropic is only used for generating the final answer text.
 Settings.llm = Anthropic(model=ANTHROPIC_MODEL, api_key=ANTHROPIC_API_KEY)
-Settings.chunk_size = 512
-Settings.chunk_overlap = 50
+
+# Auto-merging retrieval: each document is split into a hierarchy of chunk
+# sizes (small chunks nested inside bigger "parent" chunks, nested inside
+# even bigger ones). Search matches on the small chunks, but if enough
+# small chunks from the same parent get retrieved together, they're
+# replaced by their larger parent section before being sent to the model.
+NODE_PARSER = HierarchicalNodeParser.from_defaults()
 
 QA_TEMPLATE = PromptTemplate(
     "You are a helpful assistant answering questions about ceramics competition rules "
@@ -58,14 +68,17 @@ QA_TEMPLATE = PromptTemplate(
 )
 
 
-def build_or_load_index() -> VectorStoreIndex:
+def build_index_and_storage_context() -> tuple[VectorStoreIndex, StorageContext]:
     chroma_client = chromadb.PersistentClient(path=str(CHROMA_DIR))
     collection = chroma_client.get_or_create_collection(COLLECTION_NAME)
     vector_store = ChromaVectorStore(chroma_collection=collection)
 
-    if collection.count() > 0:
-        print(f"Found an existing index with {collection.count()} chunks. Loading it...")
-        return VectorStoreIndex.from_vector_store(vector_store)
+    if collection.count() > 0 and (DOCSTORE_DIR / "docstore.json").exists():
+        print(f"Found an existing index with {collection.count()} leaf chunks. Loading it...")
+        docstore = SimpleDocumentStore.from_persist_dir(str(DOCSTORE_DIR))
+        storage_context = StorageContext.from_defaults(docstore=docstore, vector_store=vector_store)
+        index = VectorStoreIndex.from_vector_store(vector_store)
+        return index, storage_context
 
     print("No existing index found. Reading PDFs from documents/ and building one now...")
     if not DOCS_DIR.exists() or not any(DOCS_DIR.glob("*.pdf")):
@@ -73,20 +86,36 @@ def build_or_load_index() -> VectorStoreIndex:
         sys.exit(1)
 
     documents = SimpleDirectoryReader(str(DOCS_DIR)).load_data()
-    storage_context = StorageContext.from_defaults(vector_store=vector_store)
-    index = VectorStoreIndex.from_documents(
-        documents, storage_context=storage_context, show_progress=True
+    all_nodes = NODE_PARSER.get_nodes_from_documents(documents)
+    leaf_nodes = get_leaf_nodes(all_nodes)
+
+    # The docstore holds every node in the hierarchy (leaves AND their
+    # parents), so the retriever has something to merge small chunks into.
+    # Only the leaf nodes get embedded/searched in Chroma.
+    docstore = SimpleDocumentStore()
+    docstore.add_documents(all_nodes)
+    storage_context = StorageContext.from_defaults(docstore=docstore, vector_store=vector_store)
+
+    index = VectorStoreIndex(leaf_nodes, storage_context=storage_context, show_progress=True)
+    DOCSTORE_DIR.mkdir(exist_ok=True)
+    storage_context.persist(persist_dir=str(DOCSTORE_DIR))
+
+    print(
+        f"Indexed {len(documents)} document(s) into {len(leaf_nodes)} leaf chunks "
+        f"({len(all_nodes)} total nodes across the hierarchy)."
     )
-    print(f"Indexed {len(documents)} document(s) into {collection.count()} chunks.")
-    return index
+    return index, storage_context
+
+
+def build_query_engine() -> RetrieverQueryEngine:
+    index, storage_context = build_index_and_storage_context()
+    base_retriever = index.as_retriever(similarity_top_k=4)
+    retriever = AutoMergingRetriever(base_retriever, storage_context, verbose=True)
+    return RetrieverQueryEngine.from_args(retriever, text_qa_template=QA_TEMPLATE)
 
 
 def main():
-    index = build_or_load_index()
-    query_engine = index.as_query_engine(
-        similarity_top_k=4,
-        text_qa_template=QA_TEMPLATE,
-    )
+    query_engine = build_query_engine()
 
     print("\nCeramics Rules Q&A. Ask a question, or type 'quit' to exit.\n")
     while True:
